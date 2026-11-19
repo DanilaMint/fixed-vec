@@ -1,0 +1,9 @@
+[package]
+name = "fixed-vec"
+version = "0.1.0"
+edition = "2024"
+description = "Fixed-point vector, matrix and quaternion types with the API of the glam library"
+license = "MIT"
+
+[dependencies]
+fixed96q32 = { path = "../fixed96q32" }
