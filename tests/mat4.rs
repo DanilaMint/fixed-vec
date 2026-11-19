@@ -1,24 +1,26 @@
-//! Интеграционные тесты для матрицы 4x4.
+//! Integration tests for the 4x4 matrix.
 
 use fixed_vec::{Fixed, FixedEulerRot, FixedMat4, FixedQuat, FixedVec3, FixedVec4};
 
-/// Допуск при сравнении вещественных значений.
+/// Tolerance used when comparing floating-point values.
 const TOLERANCE: f64 = 1e-6;
 
-/// Возвращает `true`, если значение отличается от ожидаемого не больше чем
-/// на допуск.
+/// Returns `true` if the value differs from the expected one by no more
+/// than the tolerance.
 fn approx_eq(actual: Fixed, expected: f64) -> bool {
     (actual.to_f64() - expected).abs() <= TOLERANCE
 }
 
-/// Возвращает `true`, если все компоненты вектора близки к ожидаемым.
+/// Returns `true` if all components of the vector are close to the expected
+/// ones.
 fn approx_eq_vec3(actual: FixedVec3, expected: (f64, f64, f64)) -> bool {
     approx_eq(actual.x, expected.0)
         && approx_eq(actual.y, expected.1)
         && approx_eq(actual.z, expected.2)
 }
 
-/// Возвращает `true`, если все компоненты вектора близки к ожидаемым.
+/// Returns `true` if all components of the vector are close to the expected
+/// ones.
 fn approx_eq_vec4(actual: FixedVec4, expected: (f64, f64, f64, f64)) -> bool {
     approx_eq(actual.x, expected.0)
         && approx_eq(actual.y, expected.1)
@@ -26,7 +28,7 @@ fn approx_eq_vec4(actual: FixedVec4, expected: (f64, f64, f64, f64)) -> bool {
         && approx_eq(actual.w, expected.3)
 }
 
-/// Возвращает `true`, если матрицы совпадают с точностью до допуска.
+/// Returns `true` if the matrices match within the tolerance.
 fn approx_eq_mat(lhs: &FixedMat4, rhs: &FixedMat4) -> bool {
     let lhs = lhs.to_cols_array();
     let rhs = rhs.to_cols_array();
@@ -35,17 +37,17 @@ fn approx_eq_mat(lhs: &FixedMat4, rhs: &FixedMat4) -> bool {
         .all(|(left, right)| approx_eq(*left, right.to_f64()))
 }
 
-/// Возвращает `true`, если матрица близка к единичной.
+/// Returns `true` if the matrix is close to the identity matrix.
 fn approx_eq_identity(matrix: &FixedMat4) -> bool {
     approx_eq_mat(matrix, &FixedMat4::IDENTITY)
 }
 
-/// Создаёт вектор из трёх целых компонент.
+/// Creates a vector of three integer components.
 fn vec3(x: i64, y: i64, z: i64) -> FixedVec3 {
     FixedVec3::new(Fixed::from_int(x), Fixed::from_int(y), Fixed::from_int(z))
 }
 
-/// Создаёт вектор из четырёх целых компонент.
+/// Creates a vector of four integer components.
 fn vec4(x: i64, y: i64, z: i64, w: i64) -> FixedVec4 {
     FixedVec4::new(
         Fixed::from_int(x),
@@ -69,7 +71,7 @@ fn identity_and_zero() {
     assert_eq!(FixedMat4::ZERO.w_axis, FixedVec4::ZERO);
     assert_eq!(FixedMat4::ZERO.determinant(), Fixed::ZERO);
 
-    // Как и в glam, матрица по умолчанию единичная.
+    // As in glam, the default matrix is the identity matrix.
     assert_eq!(FixedMat4::default(), FixedMat4::IDENTITY);
 }
 
@@ -114,7 +116,7 @@ fn from_cols_and_to_cols() {
         )
     );
 
-    // Round-trip через плоский массив.
+    // Round-trip through the flat array.
     assert_eq!(FixedMat4::from_cols_array(&matrix.to_cols_array()), matrix);
 }
 
@@ -147,14 +149,14 @@ fn from_cols_array_2d_reads_columns() {
         ],
     ]);
 
-    // Первый внутренний массив — первый столбец, второй — второй.
+    // The first inner array is the first column, the second one is the second.
     assert_eq!(matrix.x_axis, vec4(1, 2, 3, 4));
     assert_eq!(matrix.y_axis, vec4(5, 6, 7, 8));
     assert_eq!(matrix.z_axis, vec4(9, 10, 11, 12));
     assert_eq!(matrix.w_axis, vec4(13, 14, 15, 16));
 
-    // Двумерный массив хранится по столбцам, поэтому `to_cols_array_2d`
-    // возвращает столбцы матрицы.
+    // The two-dimensional array is stored in column-major order, so
+    // `to_cols_array_2d` returns the columns of the matrix.
     assert_eq!(
         matrix.to_cols_array_2d(),
         [
@@ -211,7 +213,7 @@ fn from_translation() {
     assert_eq!(matrix.z_axis, vec4(0, 0, 1, 0));
     assert_eq!(matrix.w_axis, vec4(1, 2, 3, 1));
 
-    // Перенос не меняет направления.
+    // The translation does not change the directions.
     assert!(approx_eq_vec3(
         matrix.transform_point3(vec3(0, 0, 0)),
         (1.0, 2.0, 3.0)
@@ -294,7 +296,7 @@ fn from_rotation_z_by_ninety_degrees() {
     ));
     assert!(approx_eq(matrix.determinant(), 1.0));
 
-    // Два поворота на 90° дают поворот на 180°.
+    // Two rotations by 90 degrees give a rotation by 180 degrees.
     let twice = matrix.mul_mat(&matrix);
     assert!(approx_eq_vec4(
         twice.mul_vec(FixedVec4::X),
@@ -309,7 +311,7 @@ fn from_quat_matches_axis_rotations() {
 
     assert!(approx_eq_mat(&from_quat, &from_rotation));
 
-    // Кватернион без поворота даёт единичную матрицу.
+    // A quaternion without rotation gives the identity matrix.
     assert!(approx_eq_mat(
         &FixedMat4::from_quat(FixedQuat::IDENTITY),
         &FixedMat4::IDENTITY
@@ -348,7 +350,7 @@ fn from_euler_matches_quat() {
         assert!(approx_eq_mat(&from_euler, &from_quat));
     }
 
-    // Поворот только вокруг оси `z` совпадает с `from_rotation_z`.
+    // A rotation around the `z` axis only matches `from_rotation_z`.
     let euler = FixedVec3::new(Fixed::ZERO, Fixed::ZERO, fixed96q32::consts::FRAC_PI_2);
     assert!(approx_eq_mat(
         &FixedMat4::from_euler(euler, FixedEulerRot::XYZ),
@@ -386,8 +388,8 @@ fn scale_rotation_translation_round_trip() {
     assert!(approx_eq_vec3(restored_scale, (2.0, 3.0, 4.0)));
     assert!(approx_eq_vec3(restored_translation, (1.0, -2.0, 3.0)));
 
-    // Поворот восстанавливается с точностью до знака кватерниона, поэтому
-    // сравниваются соответствующие матрицы.
+    // The rotation is recovered up to the sign of the quaternion, so the
+    // corresponding matrices are compared.
     assert!(approx_eq_mat(
         &FixedMat4::from_quat(restored_rotation),
         &FixedMat4::from_quat(rotation)
@@ -423,8 +425,8 @@ fn determinant_of_regular_matrix() {
 
 #[test]
 fn inverse_of_regular_matrix() {
-    // Верхнетреугольная матрица с диагональю `2, 3, 4, 8`, определитель
-    // равен `192`.
+    // An upper triangular matrix with the diagonal `2, 3, 4, 8`, the
+    // determinant equals `192`.
     let matrix = FixedMat4::from_cols(
         vec4(2, 0, 0, 0),
         vec4(1, 3, 0, 0),
@@ -434,7 +436,7 @@ fn inverse_of_regular_matrix() {
 
     assert!(approx_eq(matrix.determinant(), 192.0));
 
-    let inverse = matrix.inverse().expect("матрица невырожденная");
+    let inverse = matrix.inverse().expect("the matrix is not singular");
 
     assert!(approx_eq_identity(&matrix.mul_mat(&inverse)));
     assert!(approx_eq_identity(&inverse.mul_mat(&matrix)));
@@ -443,7 +445,7 @@ fn inverse_of_regular_matrix() {
 #[test]
 fn inverse_of_scaled_matrix() {
     let matrix = FixedMat4::from_scale(vec3(2, 3, 4));
-    let inverse = matrix.inverse().expect("матрица невырожденная");
+    let inverse = matrix.inverse().expect("the matrix is not singular");
 
     assert!(approx_eq_identity(&matrix.mul_mat(&inverse)));
 
@@ -482,7 +484,7 @@ fn mul_mat_and_mul_vec() {
         vec4(13, 14, 15, 16),
     );
 
-    // Умножение на вектор-столбец: комбинация столбцов.
+    // Multiplication by a column vector: a combination of the columns.
     assert!(approx_eq_vec4(
         matrix.mul_vec(vec4(1, 1, 1, 1)),
         (28.0, 32.0, 36.0, 40.0)
@@ -538,7 +540,7 @@ fn component_wise_operations() {
     assert_eq!(quotient.z_axis, vec4(5, 6, 7, 8));
     assert_eq!(quotient.w_axis, vec4(5, 6, 7, 8));
 
-    // Деление на ноль даёт ноль, а не ошибку.
+    // Division by zero yields zero instead of an error.
     assert_eq!(right.div(&FixedMat4::ZERO), FixedMat4::ZERO);
 }
 
@@ -558,7 +560,7 @@ fn scalar_operations() {
     let divided = scaled.div_scalar(Fixed::from_int(3));
     assert_eq!(divided, matrix);
 
-    // Деление на ноль даёт нулевую матрицу, а не ошибку.
+    // Division by zero yields the zero matrix instead of an error.
     assert_eq!(matrix.div_scalar(Fixed::ZERO), FixedMat4::ZERO);
 }
 
@@ -581,7 +583,8 @@ fn abs_of_matrix() {
 fn transform_point_and_vector() {
     let matrix = FixedMat4::from_rotation_z(fixed96q32::consts::FRAC_PI_2);
 
-    // Точка преобразуется с учётом переноса, направление — без него.
+    // A point is transformed taking the translation into account, a direction
+    // is not.
     let translation = FixedMat4::from_translation(vec3(1, 2, 3));
     assert!(approx_eq_vec3(
         translation.transform_point3(vec3(1, 1, 1)),
@@ -592,7 +595,7 @@ fn transform_point_and_vector() {
         (1.0, 1.0, 1.0)
     ));
 
-    // Поворот на 90° вокруг оси `z`.
+    // A rotation by 90 degrees around the `z` axis.
     assert!(approx_eq_vec3(
         matrix.transform_point3(vec3(1, 0, 0)),
         (0.0, 1.0, 0.0)
@@ -612,14 +615,14 @@ fn project_point3() {
         Fixed::from_int(100),
     );
 
-    // Точка на 2 единицы перед камерой: `z` нормализованной координаты
-    // равен `1 / 99`.
+    // A point two units in front of the camera: the `z` of the normalized
+    // coordinates equals `1 / 99`.
     let projected = matrix.project_point3(vec3(0, 0, -2));
     assert!(approx_eq(projected.x, 0.0));
     assert!(approx_eq(projected.y, 0.0));
     assert!(approx_eq(projected.z, 1.0 / 99.0));
 
-    // Точка, смещённая по `x`, попадает на половину ширины экрана.
+    // A point shifted along `x` lands at half the screen width.
     let projected = matrix.project_point3(vec3(1, 0, -2));
     assert!(approx_eq(projected.x, 0.5));
     assert!(approx_eq(projected.y, 0.0));
@@ -633,7 +636,8 @@ fn look_at_rh_looks_at_center() {
 
     let matrix = FixedMat4::look_at_rh(eye, center, up);
 
-    // В правой системе координат камера смотрит вдоль отрицательной оси `z`.
+    // In a right-handed coordinate system the camera looks along the negative
+    // `z` axis.
     assert!(approx_eq_vec3(
         matrix.transform_point3(center),
         (0.0, 0.0, -1.0)
@@ -643,7 +647,7 @@ fn look_at_rh_looks_at_center() {
         (0.0, 0.0, 0.0)
     ));
 
-    // Взгляд из начала координат вдоль `-z` даёт единичную матрицу.
+    // Looking from the origin along `-z` gives the identity matrix.
     let matrix = FixedMat4::look_at_rh(vec3(0, 0, 0), vec3(0, 0, -10), up);
     assert!(approx_eq_mat(&matrix, &FixedMat4::IDENTITY));
 }
@@ -656,7 +660,8 @@ fn look_at_lh_looks_at_center() {
 
     let matrix = FixedMat4::look_at_lh(eye, center, up);
 
-    // В левой системе координат камера смотрит вдоль положительной оси `z`.
+    // In a left-handed coordinate system the camera looks along the positive
+    // `z` axis.
     assert!(approx_eq_vec3(
         matrix.transform_point3(center),
         (0.0, 0.0, 1.0)
@@ -688,18 +693,19 @@ fn perspective_rh_gl_basics() {
         Fixed::from_int(100),
     );
 
-    // При угле обзора 90° и пропорциях 1:1 фокусное расстояние равно единице.
+    // With a field of view of 90 degrees and an aspect ratio of 1:1 the focal
+    // length is one.
     assert!(approx_eq(matrix.x_axis.x, 1.0));
     assert!(approx_eq(matrix.y_axis.y, 1.0));
     assert_eq!(matrix.z_axis.w, Fixed::NEG_ONE);
     assert!(approx_eq(matrix.z_axis.z, -101.0 / 99.0));
     assert!(approx_eq(matrix.w_axis.z, -200.0 / 99.0));
 
-    // Точка на ближней плоскости отсечения даёт `z = -1`.
+    // A point on the near clipping plane gives `z = -1`.
     let projected = matrix.project_point3(vec3(0, 0, -1));
     assert!(approx_eq(projected.z, -1.0));
 
-    // Точка на дальней плоскости отсечения даёт `z = 1`.
+    // A point on the far clipping plane gives `z = 1`.
     let projected = matrix.project_point3(vec3(0, 0, -100));
     assert!(approx_eq(projected.z, 1.0));
 }
@@ -715,7 +721,7 @@ fn orthographic_rh_gl_basics() {
         Fixed::from_int(10),
     );
 
-    // Границы видимой области отображаются в отрезок `[-1, 1]`.
+    // The bounds of the visible area are mapped onto the range `[-1, 1]`.
     assert!(approx_eq_vec3(
         matrix.transform_point3(vec3(1, 1, 0)),
         (1.0, 1.0, -11.0 / 9.0)
@@ -725,12 +731,12 @@ fn orthographic_rh_gl_basics() {
         (-1.0, -1.0, -11.0 / 9.0)
     ));
 
-    // Ближняя и дальняя плоскости отсечения дают `z = -1` и `z = 1`.
+    // The near and far clipping planes give `z = -1` and `z = 1`.
     assert!(approx_eq(matrix.transform_point3(vec3(0, 0, -1)).z, -1.0));
     assert!(approx_eq(matrix.transform_point3(vec3(0, 0, -10)).z, 1.0));
 
-    // Ближняя и дальняя плоскости отсечения дают `w = 1`, поэтому проекция
-    // совпадает с преобразованием.
+    // The near and far clipping planes give `w = 1`, so the projection
+    // matches the transformation.
     let projected = matrix.project_point3(vec3(0, 0, 0));
     assert!(approx_eq(projected.z, -11.0 / 9.0));
 }
@@ -774,11 +780,13 @@ fn operator_multiplies_matrices() {
     let product = left * right;
     assert_eq!(product, left.mul_mat(&right));
 
-    // Первый столбец произведения — результат применения левой матрицы к
-    // первому столбцу правой.
+    // The first column of the product is the result of applying the left
+    // matrix to the first column of the right one.
     assert_eq!(product.x_axis, left.mul_vec(right.x_axis));
 
-    // Произведение поворота на 90° с самим собой даёт поворот на 180°.
+    // The product of a rotation by 90 degrees with itself gives a rotation by
+    // 180 degrees.
+
     let rotation = FixedMat4::from_rotation_z(fixed96q32::consts::FRAC_PI_2);
     let twice = rotation * rotation;
     assert!(approx_eq_vec4(

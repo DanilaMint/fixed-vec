@@ -1,4 +1,4 @@
-//! Матрица 4x4 с фиксированно-точечными компонентами.
+//! A 4x4 matrix with fixed-point components.
 
 use core::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Sub, SubAssign};
 
@@ -10,17 +10,17 @@ use crate::quat::FixedQuat;
 use crate::vec3::FixedVec3;
 use crate::vec4::FixedVec4;
 
-/// Четверть единицы.
+/// One quarter.
 const QUARTER: Fixed = Fixed::from_raw(1_073_741_824);
 
-/// Матрица 4x4, хранящаяся по столбцам.
+/// A 4x4 matrix stored in column-major order.
 ///
-/// API повторяет [`glam::Mat4`](https://docs.rs/glam/latest/glam/struct.Mat4.html),
-/// но компоненты представлены фиксированно-точечным числом [`Fixed`].
+/// The API mirrors [`glam::Mat4`](https://docs.rs/glam/latest/glam/struct.Mat4.html),
+/// but the components are represented by the fixed-point number [`Fixed`].
 ///
-/// Матрица хранится по столбцам: `x_axis` — первый столбец, `y_axis` — второй,
-/// `z_axis` — третий, `w_axis` — четвёртый. Элемент `M[r][c]` — компонента
-/// `r` столбца `c`.
+/// The matrix is stored in column-major order: `x_axis` is the first column,
+/// `y_axis` is the second, `z_axis` is the third and `w_axis` is the fourth.
+/// The element `M[r][c]` is the component `r` of the column `c`.
 ///
 /// # Examples
 ///
@@ -42,18 +42,18 @@ const QUARTER: Fixed = Fixed::from_raw(1_073_741_824);
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(C)]
 pub struct FixedMat4 {
-    /// Первый столбец матрицы.
+    /// The first column of the matrix.
     pub x_axis: FixedVec4,
-    /// Второй столбец матрицы.
+    /// The second column of the matrix.
     pub y_axis: FixedVec4,
-    /// Третий столбец матрицы.
+    /// The third column of the matrix.
     pub z_axis: FixedVec4,
-    /// Четвёртый столбец матрицы.
+    /// The fourth column of the matrix.
     pub w_axis: FixedVec4,
 }
 
 impl FixedMat4 {
-    /// Единичная матрица.
+    /// The identity matrix.
     pub const IDENTITY: Self = Self::from_cols(
         FixedVec4::new(Fixed::ONE, Fixed::ZERO, Fixed::ZERO, Fixed::ZERO),
         FixedVec4::new(Fixed::ZERO, Fixed::ONE, Fixed::ZERO, Fixed::ZERO),
@@ -61,7 +61,7 @@ impl FixedMat4 {
         FixedVec4::new(Fixed::ZERO, Fixed::ZERO, Fixed::ZERO, Fixed::ONE),
     );
 
-    /// Нулевая матрица.
+    /// The zero matrix.
     pub const ZERO: Self = Self::from_cols(
         FixedVec4::ZERO,
         FixedVec4::ZERO,
@@ -69,7 +69,7 @@ impl FixedMat4 {
         FixedVec4::ZERO,
     );
 
-    /// Создаёт матрицу из четырёх столбцов.
+    /// Creates a matrix from four columns.
     #[inline]
     pub const fn from_cols(
         x_axis: FixedVec4,
@@ -85,10 +85,11 @@ impl FixedMat4 {
         }
     }
 
-    /// Создаёт матрицу из массива компонент, записанных по столбцам.
+    /// Creates a matrix from an array of components stored in column-major
+    /// order.
     ///
-    /// Порядок компонент: четыре компонента `x_axis`, затем `y_axis`, затем
-    /// `z_axis`, затем `w_axis`.
+    /// The component order is: the four components of `x_axis`, then
+    /// `y_axis`, then `z_axis`, then `w_axis`.
     #[inline]
     pub const fn from_cols_array(m: &[Fixed; 16]) -> Self {
         Self::from_cols(
@@ -99,10 +100,12 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу из двумерного массива компонент, записанных по столбцам.
+    /// Creates a matrix from a two-dimensional array of components stored in
+    /// column-major order.
     ///
-    /// Первый внутренний массив — первый столбец матрицы, второй — второй,
-    /// третий — третий, четвёртый — четвёртый.
+    /// The first inner array is the first column of the matrix, the second one
+    /// is the second column, the third one is the third column and the fourth
+    /// one is the fourth column.
     #[inline]
     pub const fn from_cols_array_2d(m: &[[Fixed; 4]; 4]) -> Self {
         Self::from_cols(
@@ -113,7 +116,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт диагональную матрицу с заданными диагональными элементами.
+    /// Creates a diagonal matrix with the given diagonal elements.
     #[inline]
     pub const fn from_diagonal(diagonal: FixedVec4) -> Self {
         Self::from_cols(
@@ -124,7 +127,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу переноса на вектор `translation`.
+    /// Creates a translation matrix for the vector `translation`.
     #[inline]
     pub const fn from_translation(translation: FixedVec3) -> Self {
         Self::from_cols(
@@ -135,7 +138,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу масштабирования по вектору `scale`.
+    /// Creates a scale matrix for the vector `scale`.
     #[inline]
     pub const fn from_scale(scale: FixedVec3) -> Self {
         Self::from_cols(
@@ -146,10 +149,10 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу поворота вокруг оси `x` на угол `angle` (в радианах).
+    /// Creates a rotation matrix around the `x` axis by `angle` (in radians).
     ///
-    /// Поворот выполняется против часовой стрелки, если смотреть вдоль
-    /// положительного направления оси `x`.
+    /// The rotation is counter-clockwise when looking along the positive
+    /// direction of the `x` axis.
     #[inline]
     pub fn from_rotation_x(angle: Fixed) -> Self {
         let (sin, cos) = sin_cos_or_zero(angle);
@@ -161,7 +164,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу поворота вокруг оси `y` на угол `angle` (в радианах).
+    /// Creates a rotation matrix around the `y` axis by `angle` (in radians).
     #[inline]
     pub fn from_rotation_y(angle: Fixed) -> Self {
         let (sin, cos) = sin_cos_or_zero(angle);
@@ -173,7 +176,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу поворота вокруг оси `z` на угол `angle` (в радианах).
+    /// Creates a rotation matrix around the `z` axis by `angle` (in radians).
     #[inline]
     pub fn from_rotation_z(angle: Fixed) -> Self {
         let (sin, cos) = sin_cos_or_zero(angle);
@@ -185,9 +188,10 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу поворота `rotation` с переносом на `translation`.
+    /// Creates a rotation matrix for `rotation` with a translation by
+    /// `translation`.
     ///
-    /// Кватернион поворота должен быть нормированным.
+    /// The rotation quaternion must be normalized.
     #[inline]
     pub fn from_rotation_translation(rotation: FixedQuat, translation: FixedVec3) -> Self {
         let (x_axis, y_axis, z_axis) = rotation_columns(rotation);
@@ -199,35 +203,36 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу поворота по кватерниону `rotation`.
+    /// Creates a rotation matrix from the quaternion `rotation`.
     ///
-    /// Кватернион поворота должен быть нормированным.
+    /// The rotation quaternion must be normalized.
     #[inline]
     pub fn from_quat(rotation: FixedQuat) -> Self {
         Self::from_rotation_translation(rotation, FixedVec3::ZERO)
     }
 
-    /// Создаёт матрицу поворота вокруг оси `axis` на угол `angle` (в радианах).
+    /// Creates a rotation matrix around `axis` by `angle` (in radians).
     ///
-    /// Ось нормируется, поэтому её длина не влияет на результат.
+    /// The axis is normalized, so its length does not affect the result.
     #[inline]
     pub fn from_axis_angle(axis: FixedVec3, angle: Fixed) -> Self {
         Self::from_quat(FixedQuat::from_axis_angle(axis, angle))
     }
 
-    /// Создаёт матрицу поворота по углам Эйлера `euler` в порядке `order`.
+    /// Creates a rotation matrix from the Euler angles `euler` in the order
+    /// `order`.
     ///
-    /// Значения углов соответствуют осям так же, как в
+    /// The angles correspond to the axes in the same way as in
     /// [`FixedQuat::from_euler`].
     #[inline]
     pub fn from_euler(euler: FixedVec3, order: FixedEulerRot) -> Self {
         Self::from_quat(FixedQuat::from_euler(euler.x, euler.y, euler.z, order))
     }
 
-    /// Создаёт матрицу масштабирования, поворота и переноса.
+    /// Creates a matrix combining scale, rotation and translation.
     ///
-    /// Масштаб применяется к столбцам матрицы поворота, перенос задаётся
-    /// четвёртым столбцом.
+    /// The scale is applied to the columns of the rotation matrix and the
+    /// translation is stored in the fourth column.
     #[inline]
     pub fn from_scale_rotation_translation(
         scale: FixedVec3,
@@ -258,10 +263,10 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает массив компонент матрицы, записанных по столбцам.
+    /// Returns an array of the matrix components stored in column-major order.
     ///
-    /// Порядок компонент: четыре компонента `x_axis`, затем `y_axis`, затем
-    /// `z_axis`, затем `w_axis`.
+    /// The component order is: the four components of `x_axis`, then
+    /// `y_axis`, then `z_axis`, then `w_axis`.
     #[inline]
     pub const fn to_cols_array(&self) -> [Fixed; 16] {
         [
@@ -284,10 +289,12 @@ impl FixedMat4 {
         ]
     }
 
-    /// Возвращает двумерный массив компонент матрицы, записанных по столбцам.
+    /// Returns a two-dimensional array of the matrix components stored in
+    /// column-major order.
     ///
-    /// Первый внутренний массив — компоненты первого столбца, второй — второго,
-    /// третий — третьего, четвёртый — четвёртого.
+    /// The first inner array holds the components of the first column, the
+    /// second one the second column, the third one the third column and the
+    /// fourth one the fourth column.
     #[inline]
     pub const fn to_cols_array_2d(&self) -> [[Fixed; 4]; 4] {
         [
@@ -298,16 +305,16 @@ impl FixedMat4 {
         ]
     }
 
-    /// Возвращает столбцы матрицы.
+    /// Returns the columns of the matrix.
     #[inline]
     pub const fn to_cols(&self) -> (FixedVec4, FixedVec4, FixedVec4, FixedVec4) {
         (self.x_axis, self.y_axis, self.z_axis, self.w_axis)
     }
 
-    /// Возвращает масштаб, поворот и перенос, заданные матрицей.
+    /// Returns the scale, rotation and translation encoded by the matrix.
     ///
-    /// Масштаб определяется по длинам столбцов, поворот — по нормализованным
-    /// столбцам, перенос — по четвёртому столбцу.
+    /// The scale is derived from the column lengths, the rotation from the
+    /// normalized columns and the translation from the fourth column.
     pub fn to_scale_rotation_translation(&self) -> (FixedVec3, FixedQuat, FixedVec3) {
         let determinant = self.determinant();
         let sign = if determinant.is_negative() {
@@ -331,10 +338,10 @@ impl FixedMat4 {
         (scale, rotation, translation)
     }
 
-    /// Возвращает транспонированную матрицу.
+    /// Returns the transposed matrix.
     ///
-    /// Матрица хранится по столбцам, поэтому строки исходной матрицы
-    /// становятся столбцами результата.
+    /// The matrix is stored in column-major order, so the rows of the source
+    /// matrix become the columns of the result.
     #[inline]
     pub const fn transpose(&self) -> Self {
         Self::from_cols(
@@ -345,7 +352,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает определитель матрицы.
+    /// Returns the determinant of the matrix.
     pub fn determinant(&self) -> Fixed {
         let mut determinant = Fixed::ZERO;
         for column in 0..4 {
@@ -354,10 +361,10 @@ impl FixedMat4 {
         determinant
     }
 
-    /// Возвращает обратную матрицу или [`None`], если матрица вырожденная.
+    /// Returns the inverse matrix or [`None`] if the matrix is singular.
     ///
-    /// [`None`] возвращается и тогда, когда обратная матрица не представима
-    /// типом [`Fixed`].
+    /// [`None`] is also returned when the inverse matrix is not representable
+    /// by the [`Fixed`] type.
     pub fn inverse(&self) -> Option<Self> {
         let determinant = self.determinant();
         if determinant.is_zero() {
@@ -373,9 +380,10 @@ impl FixedMat4 {
         Some(Self::from_cols(x_axis, y_axis, z_axis, w_axis))
     }
 
-    /// Возвращает произведение матриц `self * rhs`.
+    /// Returns the matrix product `self * rhs`.
     ///
-    /// Столбцы результата — результат применения `self` к столбцам `rhs`.
+    /// The columns of the result are the result of applying `self` to the
+    /// columns of `rhs`.
     #[inline]
     pub fn mul_mat(&self, rhs: &Self) -> Self {
         Self::from_cols(
@@ -386,7 +394,10 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает результат умножения матрицы на вектор-столбец `rhs`.
+    /// Returns the result of multiplying the matrix by the column vector `rhs`.
+    ///
+    /// The result is the linear combination of the matrix columns weighted by
+    /// the components of `rhs`, that is `self * rhs`.
     #[inline]
     pub fn mul_vec(&self, rhs: FixedVec4) -> FixedVec4 {
         FixedVec4::new(
@@ -409,7 +420,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает покомпонентную сумму матриц `self + rhs`.
+    /// Returns the component-wise sum of the matrices `self + rhs`.
     #[inline]
     pub fn add(&self, rhs: &Self) -> Self {
         Self::from_cols(
@@ -420,7 +431,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает покомпонентную разность матриц `self - rhs`.
+    /// Returns the component-wise difference of the matrices `self - rhs`.
     #[inline]
     pub fn sub(&self, rhs: &Self) -> Self {
         Self::from_cols(
@@ -431,10 +442,11 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает покомпонентное произведение матриц `self * rhs`.
+    /// Returns the component-wise product of the matrices `self * rhs`.
     ///
-    /// В отличие от оператора `*`, который выполняет произведение матриц,
-    /// этот метод умножает компоненты друг на друга.
+    /// Unlike the `*` operator, which performs a matrix product, this method
+    /// multiplies the components of one matrix by the components of the
+    /// other.
     #[inline]
     pub fn mul(&self, rhs: &Self) -> Self {
         Self::from_cols(
@@ -445,9 +457,9 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает покомпонентное частное матриц `self / rhs`.
+    /// Returns the component-wise quotient of the matrices `self / rhs`.
     ///
-    /// Деление на ноль даёт ноль вместо ошибки.
+    /// Division by zero yields zero instead of an error.
     #[inline]
     pub fn div(&self, rhs: &Self) -> Self {
         Self::from_cols(
@@ -458,7 +470,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает матрицу с покомпонентными абсолютными значениями.
+    /// Returns a matrix with component-wise absolute values.
     #[inline]
     pub fn abs(&self) -> Self {
         Self::from_cols(
@@ -469,7 +481,7 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает матрицу, умноженную на скаляр `rhs`.
+    /// Returns the matrix scaled by the scalar `rhs`.
     #[inline]
     pub fn mul_scalar(&self, rhs: Fixed) -> Self {
         Self::from_cols(
@@ -480,9 +492,9 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает матрицу, делённую на скаляр `rhs`.
+    /// Returns the matrix divided by the scalar `rhs`.
     ///
-    /// Деление на ноль даёт нулевую матрицу вместо ошибки.
+    /// Division by zero yields the zero matrix instead of an error.
     #[inline]
     pub fn div_scalar(&self, rhs: Fixed) -> Self {
         Self::from_cols(
@@ -493,30 +505,30 @@ impl FixedMat4 {
         )
     }
 
-    /// Преобразует точку `rhs` как точку трёхмерного пространства.
+    /// Transforms `rhs` as a point of the three-dimensional space.
     ///
-    /// Вычисляется произведение `self * (x, y, z, 1)`, берутся компоненты
-    /// `x`, `y` и `z` результата.
+    /// Computes the product `self * (x, y, z, 1)` and takes the `x`, `y` and
+    /// `z` components of the result.
     #[inline]
     pub fn transform_point3(&self, rhs: FixedVec3) -> FixedVec3 {
         let transformed = self.mul_vec(FixedVec4::new(rhs.x, rhs.y, rhs.z, Fixed::ONE));
         FixedVec3::new(transformed.x, transformed.y, transformed.z)
     }
 
-    /// Преобразует вектор `rhs` как направление в трёхмерном пространстве.
+    /// Transforms `rhs` as a direction in the three-dimensional space.
     ///
-    /// Вычисляется произведение `self * (x, y, z, 0)`, берутся компоненты
-    /// `x`, `y` и `z` результата.
+    /// Computes the product `self * (x, y, z, 0)` and takes the `x`, `y` and
+    /// `z` components of the result.
     #[inline]
     pub fn transform_vector3(&self, rhs: FixedVec3) -> FixedVec3 {
         let transformed = self.mul_vec(FixedVec4::new(rhs.x, rhs.y, rhs.z, Fixed::ZERO));
         FixedVec3::new(transformed.x, transformed.y, transformed.z)
     }
 
-    /// Проецирует точку `rhs` перспективной проекцией.
+    /// Projects the point `rhs` with a perspective projection.
     ///
-    /// Вычисляется произведение `self * (x, y, z, 1)`, после чего результат
-    /// делится на свою компоненту `w`.
+    /// Computes the product `self * (x, y, z, 1)` and then divides the result
+    /// by its own `w` component.
     #[inline]
     pub fn project_point3(&self, rhs: FixedVec3) -> FixedVec3 {
         let projected = self.mul_vec(FixedVec4::new(rhs.x, rhs.y, rhs.z, Fixed::ONE));
@@ -528,31 +540,32 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу вида для левой системы координат.
+    /// Creates a view matrix for a left-handed coordinate system.
     ///
-    /// Камера находится в точке `eye` и смотрит в точку `center`, направление
-    /// вверх задано вектором `up`. Если длина вектора направления равна нулю,
-    /// возвращается единичная матрица.
+    /// The camera is placed at `eye` and looks at `center`, the up direction
+    /// is given by the vector `up`. If the direction vector has zero length,
+    /// the identity matrix is returned.
     #[inline]
     pub fn look_at_lh(eye: FixedVec3, center: FixedVec3, up: FixedVec3) -> Self {
         Self::look_to_lh(eye, center - eye, up)
     }
 
-    /// Создаёт матрицу вида для правой системы координат.
+    /// Creates a view matrix for a right-handed coordinate system.
     ///
-    /// Камера находится в точке `eye` и смотрит в точку `center`, направление
-    /// вверх задано вектором `up`. Если длина вектора направления равна нулю,
-    /// возвращается единичная матрица.
+    /// The camera is placed at `eye` and looks at `center`, the up direction
+    /// is given by the vector `up`. If the direction vector has zero length,
+    /// the identity matrix is returned.
     #[inline]
     pub fn look_at_rh(eye: FixedVec3, center: FixedVec3, up: FixedVec3) -> Self {
         Self::look_to_rh(eye, center - eye, up)
     }
 
-    /// Создаёт матрицу вида для левой системы координат по направлению.
+    /// Creates a view matrix for a left-handed coordinate system from a
+    /// direction.
     ///
-    /// Камера находится в точке `eye` и смотрит в направлении `direction`,
-    /// направление вверх задано вектором `up`. Если длина вектора направления
-    /// равна нулю, возвращается единичная матрица.
+    /// The camera is placed at `eye` and looks along `direction`, the up
+    /// direction is given by the vector `up`. If the direction vector has zero
+    /// length, the identity matrix is returned.
     pub fn look_to_lh(eye: FixedVec3, direction: FixedVec3, up: FixedVec3) -> Self {
         let forward = direction.normalize_or_zero();
         if forward.length().is_zero() {
@@ -575,11 +588,12 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт матрицу вида для правой системы координат по направлению.
+    /// Creates a view matrix for a right-handed coordinate system from a
+    /// direction.
     ///
-    /// Камера находится в точке `eye` и смотрит в направлении `direction`,
-    /// направление вверх задано вектором `up`. Если длина вектора направления
-    /// равна нулю, возвращается единичная матрица.
+    /// The camera is placed at `eye` and looks along `direction`, the up
+    /// direction is given by the vector `up`. If the direction vector has zero
+    /// length, the identity matrix is returned.
     pub fn look_to_rh(eye: FixedVec3, direction: FixedVec3, up: FixedVec3) -> Self {
         let forward = direction.normalize_or_zero();
         if forward.length().is_zero() {
@@ -602,12 +616,13 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт перспективную матрицу проекции для правой системы координат.
+    /// Creates a perspective projection matrix for a right-handed coordinate
+    /// system.
     ///
-    /// Значения соответствуют вызову `gluPerspective`: `fov_y_radians` —
-    /// угол обзора по вертикали в радианах, `aspect` — отношение сторон
-    /// экрана, `near` и `far` — расстояния до ближней и дальней плоскостей
-    /// отсечения.
+    /// The values correspond to the `gluPerspective` call: `fov_y_radians` is
+    /// the vertical field of view in radians, `aspect` is the aspect ratio,
+    /// `near` and `far` are the distances to the near and far clipping
+    /// planes.
     pub fn perspective_rh_gl(fov_y_radians: Fixed, aspect: Fixed, near: Fixed, far: Fixed) -> Self {
         let two = Fixed::from_int(2);
         let tangent = (fov_y_radians * Fixed::HALF).tan().unwrap_or(Fixed::ZERO);
@@ -622,8 +637,9 @@ impl FixedMat4 {
                 Fixed::ZERO,
             ),
             FixedVec4::new(Fixed::ZERO, focal, Fixed::ZERO, Fixed::ZERO),
-            // Матрица хранится по столбцам, поэтому строка `2` матрицы `glu`
-            // разложена по столбцам: `z_axis.z` и `w_axis.z`.
+            // The matrix is stored in column-major order, so the row `2` of
+            // the `glu` matrix is split across the columns: `z_axis.z` and
+            // `w_axis.z`.
             FixedVec4::new(
                 Fixed::ZERO,
                 Fixed::ZERO,
@@ -639,11 +655,12 @@ impl FixedMat4 {
         )
     }
 
-    /// Создаёт ортографическую матрицу проекции для правой системы координат.
+    /// Creates an orthographic projection matrix for a right-handed coordinate
+    /// system.
     ///
-    /// Значения соответствуют вызову `gluOrtho`: `left`, `right`, `bottom`,
-    /// `top` — границы видимой области, `near` и `far` — расстояния до ближней
-    /// и дальней плоскостей отсечения.
+    /// The values correspond to the `gluOrtho` call: `left`, `right`, `bottom`
+    /// and `top` are the bounds of the visible area, `near` and `far` are the
+    /// distances to the near and far clipping planes.
     pub fn orthographic_rh_gl(
         left: Fixed,
         right: Fixed,
@@ -670,28 +687,28 @@ impl FixedMat4 {
         )
     }
 
-    /// Возвращает `true`, если все компоненты конечны.
+    /// Returns `true` if all components are finite.
     ///
-    /// Тип [`Fixed`] не имеет представления бесконечности и `NaN`, поэтому
-    /// результат всегда равен `true`.
+    /// The [`Fixed`] type has no representation for infinity and `NaN`, so the
+    /// result is always `true`.
     #[inline]
     pub fn is_finite(&self) -> bool {
         true
     }
 
-    /// Возвращает `true`, если хотя бы одна компонента равна `NaN`.
+    /// Returns `true` if at least one component is `NaN`.
     ///
-    /// Тип [`Fixed`] не имеет представления `NaN`, поэтому результат всегда
-    /// равен `false`.
+    /// The [`Fixed`] type has no representation for `NaN`, so the result is
+    /// always `false`.
     #[inline]
     pub fn is_nan(&self) -> bool {
         false
     }
 }
 
-/// Возвращает столбец матрицы с заданным индексом.
+/// Returns the column of the matrix with the given index.
 ///
-/// Индекс вне диапазона `0..4` даёт нулевой столбец.
+/// An index outside the range `0..4` yields the zero column.
 #[inline]
 fn matrix_column(matrix: &FixedMat4, index: usize) -> FixedVec4 {
     match index {
@@ -703,14 +720,14 @@ fn matrix_column(matrix: &FixedMat4, index: usize) -> FixedVec4 {
     }
 }
 
-/// Возвращает элемент матрицы `matrix[row][column]`.
+/// Returns the matrix element `matrix[row][column]`.
 #[inline]
 fn element(matrix: &FixedMat4, row: usize, column: usize) -> Fixed {
     matrix_column(matrix, column)[row]
 }
 
-/// Возвращает минор матрицы: определитель подматрицы 3x3, полученной
-/// удалением строки `row` и столбца `column`.
+/// Returns the minor of the matrix: the determinant of the 3x3 submatrix
+/// obtained by removing the row `row` and the column `column`.
 fn minor3(matrix: &FixedMat4, row: usize, column: usize) -> Fixed {
     let mut rows = [0usize; 3];
     let mut columns = [0usize; 3];
@@ -742,7 +759,7 @@ fn minor3(matrix: &FixedMat4, row: usize, column: usize) -> Fixed {
     a.x * (b.y * c.z - b.z * c.y) - b.x * (a.y * c.z - a.z * c.y) + c.x * (a.y * b.z - a.z * b.y)
 }
 
-/// Возвращает алгебраическое дополнение элемента `matrix[row][column]`.
+/// Returns the cofactor of the element `matrix[row][column]`.
 fn cofactor(matrix: &FixedMat4, row: usize, column: usize) -> Fixed {
     let minor = minor3(matrix, row, column);
     if (row + column).is_multiple_of(2) {
@@ -752,10 +769,10 @@ fn cofactor(matrix: &FixedMat4, row: usize, column: usize) -> Fixed {
     }
 }
 
-/// Возвращает столбец обратной матрицы с индексом `index`.
+/// Returns the column of the inverse matrix with the given index.
 ///
-/// Обратная матрица равна транспонированной матрице алгебраических дополнений,
-/// делённой на определитель.
+/// The inverse matrix is the transposed matrix of cofactors divided by the
+/// determinant.
 fn inverse_column(matrix: &FixedMat4, index: usize, reciprocal: Fixed) -> FixedVec4 {
     let x = cofactor(matrix, index, 0) * reciprocal;
     let y = cofactor(matrix, index, 1) * reciprocal;
@@ -764,9 +781,9 @@ fn inverse_column(matrix: &FixedMat4, index: usize, reciprocal: Fixed) -> FixedV
     FixedVec4::new(x, y, z, w)
 }
 
-/// Возвращает покомпонентное частное двух векторов.
+/// Returns the component-wise quotient of two vectors.
 ///
-/// Деление на ноль даёт ноль вместо ошибки.
+/// Division by zero yields zero instead of an error.
 #[inline]
 fn div_vec(lhs: FixedVec4, rhs: FixedVec4) -> FixedVec4 {
     FixedVec4::new(
@@ -777,10 +794,11 @@ fn div_vec(lhs: FixedVec4, rhs: FixedVec4) -> FixedVec4 {
     )
 }
 
-/// Возвращает столбцы матрицы поворота, соответствующей кватерниону.
+/// Returns the columns of the rotation matrix corresponding to the
+/// quaternion.
 ///
-/// Формула совпадает с используемой в модуле кватернионов, но продублирована
-/// здесь, потому что модуль не предоставляет её наружу.
+/// The formula matches the one used in the quaternion module, but it is
+/// duplicated here because the module does not expose it.
 fn rotation_columns(rotation: FixedQuat) -> (FixedVec4, FixedVec4, FixedVec4) {
     let (x, y, z, w) = (rotation.x, rotation.y, rotation.z, rotation.w);
     let two = Fixed::from_int(2);
@@ -816,10 +834,10 @@ fn rotation_columns(rotation: FixedQuat) -> (FixedVec4, FixedVec4, FixedVec4) {
     )
 }
 
-/// Возвращает кватернион поворота, соответствующий столбцам матрицы.
+/// Returns the rotation quaternion corresponding to the columns of the
+/// matrix.
 ///
-/// Столбцы должны задавать ортогональный базис с положительным
-/// ориентирующим объёмом.
+/// The columns must form an orthonormal basis with a positive orientation.
 fn quat_from_rotation_columns(
     x_axis: FixedVec3,
     y_axis: FixedVec3,
@@ -877,7 +895,7 @@ fn quat_from_rotation_columns(
 }
 
 impl Default for FixedMat4 {
-    /// Возвращает единичную матрицу.
+    /// Returns the identity matrix.
     #[inline]
     fn default() -> Self {
         Self::IDENTITY
@@ -964,7 +982,7 @@ impl SubAssign for FixedMat4 {
 impl Mul for FixedMat4 {
     type Output = Self;
 
-    /// Выполняет **произведение матриц** `self * rhs`.
+    /// Performs a **matrix product** `self * rhs`.
     #[inline]
     fn mul(self, rhs: Self) -> Self {
         self.mul_mat(&rhs)
