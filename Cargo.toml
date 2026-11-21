@@ -6,4 +6,4 @@ description = "Fixed-point vector, matrix and quaternion types with the API of t
 license = "MIT"
 
 [dependencies]
-fixed96q32 = { git = "https://github.com/DanilaMint/fixed96q32" }
+fixed96q32 = { path = "../fixed96q32" }

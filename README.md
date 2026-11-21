@@ -77,14 +77,34 @@ assert!((transformed.y.to_f64() - 3.0).abs() < 1e-9);
   fixed-point arithmetic has no separate integer type;
 * the swizzle fields (`v.xy`, `v.xyz` and alike) are missing: they require
   macros with unstable capabilities;
-* the methods returning `f64` (`as_dvec3`, `as_f32` and alike) are missing:
-  `Fixed` is the only representation of a number, and the value is obtained
-  through `Fixed::to_f64`;
 * the `Fixed` type has no representation of `NaN` and of the infinities, so
   `is_finite` always returns `true` and `is_nan` always returns `false`;
 * the computations that produce `NaN` in `glam` (a division by zero, the square
   root of a negative number, the reciprocal of zero) give zero here, or they
   return `Option` when the result is undefined.
+
+## Accessing the values as `f64`
+
+The scalar values of the vectors are available in the `f64` form through the
+methods with the `_f64` suffix: `x_f64()`, `y_f64()`, `z_f64()`, `w_f64()`,
+`to_array_f64()`, `dot_f64()`, `length_f64()`, `length_squared_f64()`,
+`distance_f64()` and `distance_squared_f64()`.
+
+```rust
+use fixed_vec::FixedVec3;
+
+let vector = FixedVec3::new(
+    3.0.try_into().unwrap(),
+    4.0.try_into().unwrap(),
+    0.0.try_into().unwrap(),
+);
+
+assert_eq!(vector.length_f64(), 5.0);
+assert_eq!(vector.x_f64(), 3.0);
+```
+
+The geometry is computed in the fixed-point arithmetic and only then converted,
+so the `f64` methods agree with the fixed-point ones to the last bit.
 
 ## License
 

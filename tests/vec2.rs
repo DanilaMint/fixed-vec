@@ -299,3 +299,32 @@ fn the_folds_work() {
     assert_eq!(values.iter().copied().sum::<FixedVec2>(), vector(3, 3));
     assert_eq!(values.iter().copied().product::<FixedVec2>(), vector(2, 2));
 }
+
+#[test]
+fn the_f64_accessors_return_the_scalar_values() {
+    let value = vector(3, 4);
+
+    assert_eq!(value.x_f64(), 3.0);
+    assert_eq!(value.y_f64(), 4.0);
+    assert_eq!(value.to_array_f64(), [3.0, 4.0]);
+    assert_eq!(value.length_f64(), 5.0);
+    assert_eq!(value.length_squared_f64(), 25.0);
+    assert_eq!(value.dot_f64(vector(1, 2)), 11.0);
+    assert_eq!(value.distance_f64(FixedVec2::ZERO), 5.0);
+    assert_eq!(value.distance_squared_f64(FixedVec2::ZERO), 25.0);
+}
+
+#[test]
+fn the_f64_accessors_match_the_fixed_point_ones() {
+    let value = fractional(1, 1_073_741_824);
+    let other = fractional(2, 2_147_483_648);
+
+    assert_eq!(value.length_f64(), value.length().to_f64());
+    assert_eq!(value.length_squared_f64(), value.length_squared().to_f64());
+    assert_eq!(value.dot_f64(other), value.dot(other).to_f64());
+    assert_eq!(value.distance_f64(other), value.distance(other).to_f64());
+    assert_eq!(
+        value.distance_squared_f64(other),
+        value.distance_squared(other).to_f64()
+    );
+}

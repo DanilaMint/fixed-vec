@@ -15,6 +15,9 @@
 //! order, the matrices describe transformations, and the operator overloads
 //! match the component-wise operations.
 //!
+//! The scalar values of the vectors are available in the `f64` form through
+//! the methods with the `_f64` suffix, for example `FixedVec3::length_f64`.
+//!
 //! # Examples
 //!
 //! ```

@@ -541,6 +541,91 @@ impl FixedVec4 {
     }
 }
 
+impl FixedVec4 {
+    /// Returns the components of the vector as an array of `f64`.
+    ///
+    /// The conversion is exact for the values that fit into the mantissa of
+    /// `f64`, the rest is rounded to the nearest representable value.
+    #[inline]
+    pub fn to_array_f64(self) -> [f64; 4] {
+        [
+            self.x.to_f64(),
+            self.y.to_f64(),
+            self.z.to_f64(),
+            self.w.to_f64(),
+        ]
+    }
+
+    /// Returns the `x` component of the vector as an `f64`.
+    #[inline]
+    pub fn x_f64(self) -> f64 {
+        self.x.to_f64()
+    }
+
+    /// Returns the `y` component of the vector as an `f64`.
+    #[inline]
+    pub fn y_f64(self) -> f64 {
+        self.y.to_f64()
+    }
+
+    /// Returns the `z` component of the vector as an `f64`.
+    #[inline]
+    pub fn z_f64(self) -> f64 {
+        self.z.to_f64()
+    }
+
+    /// Returns the `w` component of the vector as an `f64`.
+    #[inline]
+    pub fn w_f64(self) -> f64 {
+        self.w.to_f64()
+    }
+
+    /// Returns the dot product of the vector and `rhs` as an `f64`.
+    ///
+    /// The product is computed in the fixed-point arithmetic and then
+    /// converted, so the result matches `dot(rhs).to_f64()`.
+    #[inline]
+    pub fn dot_f64(self, rhs: Self) -> f64 {
+        self.dot(rhs).to_f64()
+    }
+
+    /// Returns the length of the vector as an `f64`.
+    ///
+    /// The length is computed in the fixed-point arithmetic and then
+    /// converted, so the result matches `length().to_f64()`.
+    #[inline]
+    pub fn length_f64(self) -> f64 {
+        self.length().to_f64()
+    }
+
+    /// Returns the squared length of the vector as an `f64`.
+    ///
+    /// The squared length is computed in the fixed-point arithmetic and then
+    /// converted, so the result matches `length_squared().to_f64()`.
+    #[inline]
+    pub fn length_squared_f64(self) -> f64 {
+        self.length_squared().to_f64()
+    }
+
+    /// Returns the distance between the vector and `rhs` as an `f64`.
+    ///
+    /// The distance is computed in the fixed-point arithmetic and then
+    /// converted, so the result matches `distance(rhs).to_f64()`.
+    #[inline]
+    pub fn distance_f64(self, rhs: Self) -> f64 {
+        self.distance(rhs).to_f64()
+    }
+
+    /// Returns the squared distance between the vector and `rhs` as an `f64`.
+    ///
+    /// The squared distance is computed in the fixed-point arithmetic and
+    /// then converted, so the result matches `distance_squared(rhs).to_f64()`.
+    #[inline]
+    pub fn distance_squared_f64(self, rhs: Self) -> f64 {
+        self.distance_squared(rhs).to_f64()
+    }
+}
+
 /// Returns the Euclidean quotient of two numbers.
 ///
 /// The result is such that the remainder is non-negative and smaller than the

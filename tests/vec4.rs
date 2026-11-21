@@ -609,3 +609,34 @@ fn into_iterator_yields_components() {
     assert_eq!(borrowed.len(), 4);
     assert_eq!(*borrowed[3], Fixed::from_int(4));
 }
+
+#[test]
+fn the_f64_accessors_return_the_scalar_values() {
+    let value = vector(1, 2, 3, 4);
+
+    assert_eq!(value.x_f64(), 1.0);
+    assert_eq!(value.y_f64(), 2.0);
+    assert_eq!(value.z_f64(), 3.0);
+    assert_eq!(value.w_f64(), 4.0);
+    assert_eq!(value.to_array_f64(), [1.0, 2.0, 3.0, 4.0]);
+    assert_eq!(value.length_squared_f64(), 30.0);
+    assert_close(value.length_f64(), 30.0_f64.sqrt());
+    assert_eq!(value.dot_f64(vector(1, 1, 1, 1)), 10.0);
+    assert_close(value.distance_f64(FixedVec4::ZERO), 30.0_f64.sqrt());
+    assert_eq!(value.distance_squared_f64(FixedVec4::ZERO), 30.0);
+}
+
+#[test]
+fn the_f64_accessors_match_the_fixed_point_ones() {
+    let value = vector(1, 2, 3, 4);
+    let other = vector(-1, 2, -3, 4);
+
+    assert_eq!(value.length_f64(), value.length().to_f64());
+    assert_eq!(value.length_squared_f64(), value.length_squared().to_f64());
+    assert_eq!(value.dot_f64(other), value.dot(other).to_f64());
+    assert_eq!(value.distance_f64(other), value.distance(other).to_f64());
+    assert_eq!(
+        value.distance_squared_f64(other),
+        value.distance_squared(other).to_f64()
+    );
+}
