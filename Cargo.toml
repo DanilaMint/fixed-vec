@@ -5,5 +5,10 @@ edition = "2024"
 description = "Fixed-point vector, matrix and quaternion types with the API of the glam library"
 license = "MIT"
 
+[features]
+default = ["glam"]
+glam = ["dep:glam"]
+
 [dependencies]
 fixed96q32 = { git = "https://github.com/DanilaMint/fixed96q32" }
+glam = { version = "0.34", default-features = false, features = ["libm", "f64", "i32", "u32"], optional = true }

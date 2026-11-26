@@ -65,16 +65,22 @@ assert!((transformed.y.to_f64() - 3.0).abs() < 1e-9);
   matter of replacing the scalar type;
 * every type supports `Copy`, `Clone`, `PartialEq`, `Eq`, `Hash`, `Debug` and
   `Display`;
+* the values of the types of `glam` can be converted into the types of the
+  crate: the feature `glam` is enabled by default;
 * the documentation of every method explains the rounding behaviour of the
   fixed-point arithmetic.
 
 ## Differences from `glam`
 
 * the alignment aware variants are missing (`Vec3A`, `Vec4A`, `Mat3A`, `Mat4A`):
-  the `Fixed` scalar already occupies 16 bytes and is aligned to 16 bytes;
+  the `Fixed` scalar already occupies 16 bytes and is aligned to 16 bytes; the
+  values of `Vec3A` and `Mat3A` can nevertheless be converted into the types of
+  the crate;
 * the integer and boolean vector variants are missing (`IVec*`, `UVec*`,
   `BVec*`) as well as the `f64` variants (`DVec*`, `DQuat`, `DMat*`): the
-  fixed-point arithmetic has no separate integer type;
+  fixed-point arithmetic has no separate integer type; the values of the
+  integer and of the `f64` variants can nevertheless be converted into the
+  types of the crate;
 * the swizzle fields (`v.xy`, `v.xyz` and alike) are missing: they require
   macros with unstable capabilities;
 * the `Fixed` type has no representation of `NaN` and of the infinities, so
@@ -82,6 +88,42 @@ assert!((transformed.y.to_f64() - 3.0).abs() < 1e-9);
 * the computations that produce `NaN` in `glam` (a division by zero, the square
   root of a negative number, the reciprocal of zero) give zero here, or they
   return `Option` when the result is undefined.
+
+## Преобразования из `glam`
+
+Фича `glam`, включённая по умолчанию, добавляет преобразования из типов
+библиотеки `glam` в типы крейта:
+
+| Типы `glam`                              | Типы крейта                 | Преобразование |
+| ---------------------------------------- | --------------------------- | -------------- |
+| `Vec2`, `Vec3`, `Vec4`, `Vec3A`         | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
+| `DVec2`, `DVec3`, `DVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
+| `IVec2`, `IVec3`, `IVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `UVec2`, `UVec3`, `UVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `Mat2`, `Mat3`, `Mat4`, `Mat3A`          | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
+| `DMat2`, `DMat3`, `DMat4`                | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
+| `Quat`, `DQuat`                          | `FixedQuat`                 | `TryFrom`      |
+| `Affine3`, `Affine3A`, `DAffine3`        | `FixedAffine3A`             | `TryFrom`      |
+
+```rust
+use fixed_vec::FixedVec3;
+use glam::Vec3;
+
+let vector = FixedVec3::try_from(Vec3::new(1.0, 2.0, 3.0)).unwrap();
+assert_eq!(vector.x.to_f64(), 1.0);
+```
+
+Плавающие компоненты округляются к ближайшему representable значению типа
+`Fixed`, поэтому преобразование возвращает ошибку `ConversionError` для `NaN`,
+бесконечностей и значений вне representable диапазона. Целочисленные
+компоненты преобразуются точно, поэтому для них используется `From`.
+
+Фичу можно отключить, если преобразования из `glam` не нужны:
+
+```toml
+[dependencies]
+fixed-vec = { version = "0.1", default-features = false }
+```
 
 ## Accessing the values as `f64`
 

@@ -18,6 +18,12 @@
 //! The scalar values of the vectors are available in the `f64` form through
 //! the methods with the `_f64` suffix, for example `FixedVec3::length_f64`.
 //!
+//! # Преобразования из `glam`
+//!
+//! При включённой фиче `glam`, которая включена по умолчанию, типы крейта
+//! реализуют `TryFrom` и `From` для соответствующих типов библиотеки `glam`,
+//! например `FixedVec3::try_from(glam::Vec3::new(1.0, 2.0, 3.0))`.
+//!
 //! # Examples
 //!
 //! ```
@@ -42,13 +48,18 @@
 extern crate std;
 
 /// The examples of the readme file are checked as the documentation tests.
-#[cfg(doctest)]
+///
+/// The readme mentions the conversions from `glam`, so the file is only
+/// included when the feature is enabled.
+#[cfg(all(doctest, feature = "glam"))]
 #[doc = include_str!("../README.md")]
 struct ReadmeExamples;
 
 mod affine3;
 mod common;
 mod euler;
+#[cfg(feature = "glam")]
+mod glam_conv;
 mod mat2;
 mod mat3;
 mod mat4;
@@ -69,3 +80,7 @@ pub use vec4::FixedVec4;
 
 /// The scalar type every vector and matrix of the crate is built on.
 pub use fixed96q32::Fixed;
+
+/// The error returned by the conversions of the floating point values into the
+/// [`Fixed`] type and by the conversions from the types of the `glam` library.
+pub use fixed96q32::froms::ConversionError;
