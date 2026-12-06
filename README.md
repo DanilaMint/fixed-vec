@@ -76,11 +76,12 @@ assert!((transformed.y.to_f64() - 3.0).abs() < 1e-9);
   the `Fixed` scalar already occupies 16 bytes and is aligned to 16 bytes; the
   values of `Vec3A` and `Mat3A` can nevertheless be converted into the types of
   the crate;
-* the integer and boolean vector variants are missing (`IVec*`, `UVec*`,
-  `BVec*`) as well as the `f64` variants (`DVec*`, `DQuat`, `DMat*`): the
-  fixed-point arithmetic has no separate integer type; the values of the
-  integer and of the `f64` variants can nevertheless be converted into the
-  types of the crate;
+* the integer and boolean vector variants are missing (`I8Vec*`, `U8Vec*`,
+  `I16Vec*`, `U16Vec*`, `IVec*`, `UVec*`, `I64Vec*`, `U64Vec*`, `ISizeVec*`,
+  `USizeVec*`, `BVec*`) as well as the `f64` variants (`DVec*`, `DQuat`,
+  `DMat*`): the fixed-point arithmetic has no separate integer type; the values
+  of the integer and of the `f64` variants can nevertheless be converted into
+  the types of the crate;
 * the swizzle fields (`v.xy`, `v.xyz` and alike) are missing: they require
   macros with unstable capabilities;
 * the `Fixed` type has no representation of `NaN` and of the infinities, so
@@ -98,8 +99,16 @@ assert!((transformed.y.to_f64() - 3.0).abs() < 1e-9);
 | ---------------------------------------- | --------------------------- | -------------- |
 | `Vec2`, `Vec3`, `Vec4`, `Vec3A`         | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
 | `DVec2`, `DVec3`, `DVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
+| `I8Vec2`, `I8Vec3`, `I8Vec4`             | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U8Vec2`, `U8Vec3`, `U8Vec4`             | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `I16Vec2`, `I16Vec3`, `I16Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U16Vec2`, `U16Vec3`, `U16Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
 | `IVec2`, `IVec3`, `IVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
 | `UVec2`, `UVec3`, `UVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `I64Vec2`, `I64Vec3`, `I64Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U64Vec2`, `U64Vec3`, `U64Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `ISizeVec2`, `ISizeVec3`, `ISizeVec4`    | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `USizeVec2`, `USizeVec3`, `USizeVec4`    | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
 | `Mat2`, `Mat3`, `Mat4`, `Mat3A`          | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
 | `DMat2`, `DMat3`, `DMat4`                | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
 | `Quat`, `DQuat`                          | `FixedQuat`                 | `TryFrom`      |
@@ -124,6 +133,74 @@ assert_eq!(vector.x.to_f64(), 1.0);
 [dependencies]
 fixed-vec = { version = "0.1", default-features = false }
 ```
+
+## Преобразования из `bevy_math`
+
+Фича `bevymath` (выключена по умолчанию) добавляет преобразования из типов
+библиотеки `bevy_math` в типы крейта:
+
+| Типы `bevy_math`                        | Типы крейта                 | Преобразование |
+| ---------------------------------------- | --------------------------- | -------------- |
+| `Vec2`, `Vec3`, `Vec4`, `Vec3A`         | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
+| `DVec2`, `DVec3`, `DVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `TryFrom`      |
+| `I8Vec2`, `I8Vec3`, `I8Vec4`             | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U8Vec2`, `U8Vec3`, `U8Vec4`             | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `I16Vec2`, `I16Vec3`, `I16Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U16Vec2`, `U16Vec3`, `U16Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `IVec2`, `IVec3`, `IVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `UVec2`, `UVec3`, `UVec4`                | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `I64Vec2`, `I64Vec3`, `I64Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `U64Vec2`, `U64Vec3`, `U64Vec4`          | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `ISizeVec2`, `ISizeVec3`, `ISizeVec4`    | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `USizeVec2`, `USizeVec3`, `USizeVec4`    | `FixedVec2`, `FixedVec3`, `FixedVec4` | `From`         |
+| `Mat2`, `Mat3`, `Mat4`, `Mat3A`          | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
+| `DMat2`, `DMat3`, `DMat4`                | `FixedMat2`, `FixedMat3`, `FixedMat4` | `TryFrom`      |
+| `Quat`, `DQuat`                          | `FixedQuat`                 | `TryFrom`      |
+| `Affine3`, `Affine3A`, `DAffine3`        | `FixedAffine3A`             | `TryFrom`      |
+
+```rust,ignore
+use fixed_vec::FixedVec3;
+use bevymath::Vec3;
+
+let vector = FixedVec3::try_from(Vec3::new(1.0, 2.0, 3.0)).unwrap();
+assert_eq!(vector.x.to_f64(), 1.0);
+```
+
+Правила округления и ошибки те же, что и у преобразований из `glam`.
+
+Типы `bevy_math` — это реэкспорты `glam`, поэтому фича `bevymath` подключает
+дополнительную зависимость на ту же версию `glam`: без неё библиотека
+`bevy_math` собирается только с целочисленными векторами `i32` и `u32`.
+
+### Обратные преобразования
+
+Обратные преобразования реализованы трейтом `From`:
+
+| Типы крейта                 | Типы `bevy_math`                        | Преобразование |
+| --------------------------- | --------------------------------------- | -------------- |
+| `FixedVec2`, `FixedVec3`, `FixedVec4` | `Vec2`, `Vec3`, `Vec3A`, `Vec4` | `From`         |
+| `FixedVec2`, `FixedVec3`, `FixedVec4` | `DVec2`, `DVec3`, `DVec4`   | `From`         |
+| `FixedMat2`, `FixedMat3`, `FixedMat4` | `Mat2`, `Mat3`, `Mat3A`, `Mat4` | `From`  |
+| `FixedMat2`, `FixedMat3`, `FixedMat4` | `DMat2`, `DMat3`, `DMat4`   | `From`         |
+| `FixedQuat`                 | `Quat`, `DQuat`                          | `From`         |
+| `FixedAffine3A`             | `Affine3`, `Affine3A`, `DAffine3`        | `From`         |
+
+```rust,ignore
+use fixed_vec::FixedVec3;
+use bevymath::Vec3;
+
+let vector = FixedVec3::new(
+    1.0.try_into().unwrap(),
+    2.0.try_into().unwrap(),
+    3.0.try_into().unwrap(),
+);
+let vector = Vec3::from(vector);
+assert_eq!(vector.x, 1.0);
+```
+
+Диапазон значений типа `Fixed` всегда помещается в диапазоны типов `f32` и
+`f64`, поэтому преобразования не могут завершиться ошибкой: теряется только
+точность, так как мантисса типов `f32` и `f64` короче, чем у типа `Fixed`.
 
 ## Accessing the values as `f64`
 

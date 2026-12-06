@@ -8,7 +8,12 @@ license = "MIT"
 [features]
 default = ["glam"]
 glam = ["dep:glam"]
+bevymath = ["dep:bevymath", "dep:bevymath_glam"]
 
 [dependencies]
 fixed96q32 = { git = "https://github.com/DanilaMint/fixed96q32" }
-glam = { version = "0.34", default-features = false, features = ["libm", "f64", "i32", "u32"], optional = true }
+glam = { version = "0.34", default-features = false, features = ["libm", "f64", "i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize"], optional = true }
+bevymath = { package = "bevy_math", version = "0.20", default-features = false, features = ["libm"], optional = true }
+# Версия `glam`, которую использует `bevy_math`: она нужна только для включения
+# целочисленных типов векторов, которые `bevy_math` иначе не собирает.
+bevymath_glam = { package = "glam", version = "0.33", default-features = false, features = ["libm", "f64", "i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize"], optional = true }

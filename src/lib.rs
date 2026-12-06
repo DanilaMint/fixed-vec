@@ -24,6 +24,17 @@
 //! реализуют `TryFrom` и `From` для соответствующих типов библиотеки `glam`,
 //! например `FixedVec3::try_from(glam::Vec3::new(1.0, 2.0, 3.0))`.
 //!
+//! # Преобразования из `bevy_math`
+//!
+//! При включённой фиче `bevymath` типы крейта реализуют `TryFrom` и `From` для
+//! соответствующих типов библиотеки `bevy_math`, например
+//! `FixedVec3::try_from(bevymath::Vec3::new(1.0, 2.0, 3.0))`.
+//!
+//! Обратные преобразования реализованы трейтом `From`, например
+//! `bevymath::Vec3::from(FixedVec3::new(...))`: диапазон значений типа
+//! [`Fixed`] всегда помещается в диапазон типов `f32` и `f64`, поэтому ошибки
+//! невозможны, но точность теряется.
+//!
 //! # Examples
 //!
 //! ```
@@ -56,6 +67,8 @@ extern crate std;
 struct ReadmeExamples;
 
 mod affine3;
+#[cfg(feature = "bevymath")]
+mod bevymath_conv;
 mod common;
 mod euler;
 #[cfg(feature = "glam")]
@@ -82,5 +95,6 @@ pub use vec4::FixedVec4;
 pub use fixed96q32::Fixed;
 
 /// The error returned by the conversions of the floating point values into the
-/// [`Fixed`] type and by the conversions from the types of the `glam` library.
+/// [`Fixed`] type and by the conversions from the types of the `glam` and
+/// `bevy_math` libraries.
 pub use fixed96q32::froms::ConversionError;

@@ -115,6 +115,138 @@ fn the_unsigned_integer_vectors_are_converted_exactly() {
 }
 
 #[test]
+fn the_eight_bit_integer_vectors_are_converted_exactly() {
+    let vector = FixedVec3::from(glam::I8Vec3::new(-128, 0, 127));
+    assert_eq!(vector.x.to_f64(), -128.0);
+    assert_eq!(vector.y.to_f64(), 0.0);
+    assert_eq!(vector.z.to_f64(), 127.0);
+
+    let vector = FixedVec2::from(glam::I8Vec2::new(-1, 2));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::I8Vec4::new(-1, -2, -3, -4));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), -2.0);
+    assert_eq!(vector.z.to_f64(), -3.0);
+    assert_eq!(vector.w.to_f64(), -4.0);
+
+    let vector = FixedVec3::from(glam::U8Vec3::new(0, 7, 255));
+    assert_eq!(vector.x.to_f64(), 0.0);
+    assert_eq!(vector.y.to_f64(), 7.0);
+    assert_eq!(vector.z.to_f64(), 255.0);
+
+    let vector = FixedVec2::from(glam::U8Vec2::new(1, 2));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::U8Vec4::new(1, 2, 3, 4));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+    assert_eq!(vector.z.to_f64(), 3.0);
+    assert_eq!(vector.w.to_f64(), 4.0);
+}
+
+#[test]
+fn the_sixteen_bit_integer_vectors_are_converted_exactly() {
+    let vector = FixedVec3::from(glam::I16Vec3::new(-32768, 0, 32767));
+    assert_eq!(vector.x.to_f64(), -32768.0);
+    assert_eq!(vector.y.to_f64(), 0.0);
+    assert_eq!(vector.z.to_f64(), 32767.0);
+
+    let vector = FixedVec2::from(glam::I16Vec2::new(-1, 2));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::I16Vec4::new(-1, -2, -3, -4));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), -2.0);
+    assert_eq!(vector.z.to_f64(), -3.0);
+    assert_eq!(vector.w.to_f64(), -4.0);
+
+    let vector = FixedVec3::from(glam::U16Vec3::new(0, 1234, 65535));
+    assert_eq!(vector.x.to_f64(), 0.0);
+    assert_eq!(vector.y.to_f64(), 1234.0);
+    assert_eq!(vector.z.to_f64(), 65535.0);
+
+    let vector = FixedVec2::from(glam::U16Vec2::new(1, 2));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::U16Vec4::new(1, 2, 3, 4));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+    assert_eq!(vector.z.to_f64(), 3.0);
+    assert_eq!(vector.w.to_f64(), 4.0);
+}
+
+#[test]
+fn the_sixty_four_bit_integer_vectors_are_converted_exactly() {
+    let vector = FixedVec3::from(glam::I64Vec3::new(-1_000_000_007, 0, 1_000_000_007));
+    assert_eq!(vector.x.to_f64(), -1_000_000_007.0);
+    assert_eq!(vector.y.to_f64(), 0.0);
+    assert_eq!(vector.z.to_f64(), 1_000_000_007.0);
+
+    let vector = FixedVec2::from(glam::I64Vec2::new(-1, 2));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::I64Vec4::new(-1, -2, -3, -4));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), -2.0);
+    assert_eq!(vector.z.to_f64(), -3.0);
+    assert_eq!(vector.w.to_f64(), -4.0);
+
+    let vector = FixedVec3::from(glam::U64Vec3::new(0, 4_294_967_296, 1_000_000_007));
+    assert_eq!(vector.x.to_f64(), 0.0);
+    assert_eq!(vector.y.to_f64(), 4_294_967_296.0);
+    assert_eq!(vector.z.to_f64(), 1_000_000_007.0);
+
+    let vector = FixedVec2::from(glam::U64Vec2::new(1, 2));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::U64Vec4::new(1, 2, 3, 4));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+    assert_eq!(vector.z.to_f64(), 3.0);
+    assert_eq!(vector.w.to_f64(), 4.0);
+}
+
+#[test]
+fn the_size_integer_vectors_are_converted_exactly() {
+    let vector = FixedVec3::from(glam::ISizeVec3::new(-1_000_000_007, 0, 1_000_000_007));
+    assert_eq!(vector.x.to_f64(), -1_000_000_007.0);
+    assert_eq!(vector.y.to_f64(), 0.0);
+    assert_eq!(vector.z.to_f64(), 1_000_000_007.0);
+
+    let vector = FixedVec2::from(glam::ISizeVec2::new(-1, 2));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::ISizeVec4::new(-1, -2, -3, -4));
+    assert_eq!(vector.x.to_f64(), -1.0);
+    assert_eq!(vector.y.to_f64(), -2.0);
+    assert_eq!(vector.z.to_f64(), -3.0);
+    assert_eq!(vector.w.to_f64(), -4.0);
+
+    let vector = FixedVec3::from(glam::USizeVec3::new(0, 4_294_967_296, 1_000_000_007));
+    assert_eq!(vector.x.to_f64(), 0.0);
+    assert_eq!(vector.y.to_f64(), 4_294_967_296.0);
+    assert_eq!(vector.z.to_f64(), 1_000_000_007.0);
+
+    let vector = FixedVec2::from(glam::USizeVec2::new(1, 2));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+
+    let vector = FixedVec4::from(glam::USizeVec4::new(1, 2, 3, 4));
+    assert_eq!(vector.x.to_f64(), 1.0);
+    assert_eq!(vector.y.to_f64(), 2.0);
+    assert_eq!(vector.z.to_f64(), 3.0);
+    assert_eq!(vector.w.to_f64(), 4.0);
+}
+
+#[test]
 fn the_four_by_four_matrix_is_converted_into_the_fixed_point_one() {
     let matrix = FixedMat4::try_from(glam::Mat4::IDENTITY).unwrap();
 

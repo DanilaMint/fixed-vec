@@ -66,6 +66,30 @@ macro_rules! impl_from_integer_vector {
     };
 }
 
+/// Реализует `From` для вектора `glam` с целочисленными компонентами типа
+/// `isize` или `usize`.
+///
+/// Преобразование всегда точное.
+macro_rules! impl_from_size_vector {
+    ($source:ty, $target:ty, $len:literal, $scalar:ty) => {
+        impl From<$source> for $target {
+            /// Преобразует вектор `glam` в вектор с фиксированной точкой.
+            ///
+            /// Преобразование всегда точное: целочисленные компоненты помещаются
+            /// в диапазон типа [`Fixed`](crate::Fixed).
+            #[inline]
+            fn from(value: $source) -> Self {
+                let source = value.to_array();
+                let mut result = [<$crate::Fixed>::ZERO; $len];
+                for (index, component) in source.iter().enumerate() {
+                    result[index] = <$crate::Fixed>::from(*component as $scalar);
+                }
+                Self::from_array(result)
+            }
+        }
+    };
+}
+
 /// Реализует `TryFrom` для матрицы `glam` с плавающими компонентами.
 ///
 /// Компоненты округляются к ближайшему representable значению.
